@@ -1,0 +1,14 @@
+# Java / Maven
+target/
+*.class
+# Node / Angular
+node_modules/
+dist/
+.angular/
+# IDE / SO
+.vscode/
+.idea/
+.DS_Store
+# Secretos / entorno
+.env
+*.log
