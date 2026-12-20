@@ -1,0 +1,98 @@
+<main class="container">
+  <header>
+    <h1>Biblioteca SDD</h1>
+    <p>Gestión de libros y préstamos</p>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+
+  <section class="card">
+    <h2>{{ editingId !== null ? 'Editar libro' : 'Nuevo libro' }}</h2>
+    <form (ngSubmit)="onSubmit()" class="book-form">
+      <label>
+        ISBN (10 o 13 dígitos)
+        <input type="text" [(ngModel)]="form.isbn" name="isbn" required placeholder="9780132350884" />
+      </label>
+
+      <label>
+        Título
+        <input type="text" [(ngModel)]="form.title" name="title" required placeholder="Clean Code" />
+      </label>
+
+      <label>
+        Autor
+        <input type="text" [(ngModel)]="form.author" name="author" required placeholder="Robert C. Martin" />
+      </label>
+
+      <label>
+        Año de publicación
+        <input type="number" [(ngModel)]="form.publicationYear" name="publicationYear" required />
+      </label>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {{ editingId !== null ? 'Guardar cambios' : 'Crear libro' }}
+        </button>
+        @if (editingId !== null) {
+          <button type="button" class="btn btn-secondary" (click)="cancelEdit()">Cancelar</button>
+        }
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Catálogo ({{ books.length }})</h2>
+
+    @if (loading) {
+      <p>Cargando libros...</p>
+    } @else if (books.length === 0) {
+      <p>No hay libros registrados.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>ISBN</th>
+              <th>Título</th>
+              <th>Autor</th>
+              <th>Año</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (book of books; track book.id) {
+              <tr>
+                <td>{{ book.id }}</td>
+                <td><code>{{ book.isbn }}</code></td>
+                <td>{{ book.title }}</td>
+                <td>{{ book.author }}</td>
+                <td>{{ book.publicationYear }}</td>
+                <td>
+                  <span class="badge" [class.available]="book.status === 'AVAILABLE'" [class.loaned]="book.status === 'LOANED'">
+                    {{ book.status === 'AVAILABLE' ? 'Disponible' : 'Prestado' }}
+                  </span>
+                </td>
+                <td class="actions">
+                  @if (book.status === 'AVAILABLE') {
+                    <button class="btn btn-sm btn-loan" (click)="loanBook(book.id)">Prestar</button>
+                  } @else {
+                    <button class="btn btn-sm btn-return" (click)="returnBook(book.id)">Devolver</button>
+                  }
+                  <button class="btn btn-sm btn-secondary" (click)="editBook(book)">Editar</button>
+                  <button class="btn btn-sm btn-danger" (click)="deleteBook(book.id)">Eliminar</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>
